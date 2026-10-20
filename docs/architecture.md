@@ -13,3 +13,5 @@ The gateway is the only HTTP surface. Today it calls `packages/engine` in-proces
 Native Dataplex lineage is adapter zero. This repository fills the gaps native lineage does not: dynamic procedures, custom plugins, static Spark, and GCS manifests. It does not redraw edges Dataplex already has.
 
 Agents use `POST /mcp`. They are clients. Wrapping an agent as a second MCP server is allowed only if that server forwards these tools and does not answer lineage from model weights.
+
+Requirements: [requirements.md](requirements.md). Decisions: [adr/README.md](adr/README.md).
