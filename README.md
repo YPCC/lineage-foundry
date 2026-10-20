@@ -51,6 +51,7 @@ curl -s -X POST http://127.0.0.1:8787/mcp \
 | [docs/adr/README.md](docs/adr/README.md) | Decisions: parsers, Dataplex, Composer, Data Fusion, scripts, procedures, Dataproc, identity |
 | [docs/architecture.md](docs/architecture.md) | The path from an artefact to a fact |
 | [docs/architecture/README.md](docs/architecture/README.md) | C4 diagrams in Draw.io: context, containers, gateway components, GCP deployment |
+| [docs/briefing/README.md](docs/briefing/README.md) | Three-minute leadership video, and the script that is spoken |
 | [docs/observability.md](docs/observability.md) | Signals reserved for a later dashboard. No screens yet |
 | [AGENTS.md](AGENTS.md) | Rules for people and agents changing this repo |
 
