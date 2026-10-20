@@ -1,0 +1,62 @@
+<?xml version="1.0" ?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="C4 Context — Lineage Foundry">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="980" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="C4 Level 1 — System context. Audience: everyone." style="text;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontSize=14;fontColor=#1b3a5f;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="520" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="Data steward&amp;#xa;Reviews gaps and lineage" style="ellipse;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#1b3a5f;fontSize=12;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="170" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="Pipeline author&amp;#xa;Changes jobs and SQL" style="ellipse;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#1b3a5f;fontSize=12;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="170" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="Lineage Foundry&amp;#xa;Software system&amp;#xa;Publishes only evidenced lineage facts" style="fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1b3a5f;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="460" y="220" width="320" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="Epic Clarity&amp;#xa;External system&amp;#xa;Clinical source, outside GCP" style="fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="80" width="280" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="Clinical data estate&amp;#xa;External system&amp;#xa;GCS, BigQuery, Composer, Fusion, Dataproc" style="fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="230" width="320" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="Dataplex&amp;#xa;External system&amp;#xa;Data Lineage API, adapter zero" style="fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="420" width="280" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" value="Collibra&amp;#xa;External system&amp;#xa;Catalog sink, not the decider" style="fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="580" width="280" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" value="Lineage Foundry does not parse Clarity and does not call a model on the success path. A dashed line is not used at this level: every arrow is a real relationship." style="fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#333333;fontSize=11;rounded=1;align=left;spacingLeft=8;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="780" width="720" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="Reviews quarantine and asks where a column came from" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.5;entryX=0;entryY=0.35;html=1;whiteSpace=wrap;" edge="1" parent="1" source="3" target="5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="Changes SQL, DAGs, pipelines, and Spark jobs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.5;entryX=0;entryY=0.7;html=1;whiteSpace=wrap;" edge="1" parent="1" source="4" target="7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="Nightly extract" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;whiteSpace=wrap;" edge="1" parent="1" source="6" target="7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="Reads manifests, SQL, pipeline JSON, and Spark source" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.3;entryX=0;entryY=0.3;html=1;whiteSpace=wrap;" edge="1" parent="1" source="5" target="7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="15" value="Signals a job, a drop, or a pipeline change" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=0;exitY=0.75;entryX=1;entryY=0.7;html=1;whiteSpace=wrap;" edge="1" parent="1" source="7" target="5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="16" value="Imports links Dataplex already has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.55;entryX=0;entryY=0.35;html=1;whiteSpace=wrap;" edge="1" parent="1" source="5" target="8">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="17" value="Publishes OpenLineage facts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.85;entryX=0;entryY=0.75;html=1;whiteSpace=wrap;" edge="1" parent="1" source="5" target="8">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="18" value="Offers the same facts for an Edge harvest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=0.8;exitY=1;entryX=0.2;entryY=0;html=1;whiteSpace=wrap;" edge="1" parent="1" source="5" target="9">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

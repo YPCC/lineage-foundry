@@ -1,0 +1,89 @@
+<?xml version="1.0" ?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="C4 Containers — Lineage Foundry">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1760" pageHeight="1180" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="C4 Level 2 — Containers. Audience: technical. Today one deployable serves the API." style="text;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontSize=14;fontColor=#1b3a5f;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="780" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="Data steward" style="ellipse;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#1b3a5f;fontSize=12;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="30" y="240" width="150" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="Lineage Foundry" style="swimlane;startSize=30;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="230" y="80" width="500" height="640" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="Workbench&amp;#xa;Vite, React&amp;#xa;Inspects facts. Does not parse." style="fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1b3a5f;fontSize=11;rounded=1;html=1;whiteSpace=wrap;" vertex="1" parent="4">
+          <mxGeometry x="40" y="50" width="420" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="Gateway&amp;#xa;Node.js, Hono&amp;#xa;API, MCP, in-process engine and publish gate" style="fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1b3a5f;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="4">
+          <mxGeometry x="40" y="170" width="420" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="Fact bucket&amp;#xa;Cloud Storage&amp;#xa;OpenLineage events, idempotent" style="shape=cylinder3;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#1b3a5f;fontSize=12;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="4">
+          <mxGeometry x="40" y="400" width="240" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="Epic Clarity&amp;#xa;External&amp;#xa;Not parsed" style="fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="860" y="90" width="250" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" value="Landing bucket&amp;#xa;Cloud Storage&amp;#xa;Clarity drops and manifests" style="shape=cylinder3;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#1b3a5f;fontSize=12;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="80" width="250" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" value="BigQuery&amp;#xa;SQL scripts, procedures, load jobs" style="fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="200" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="Cloud Composer&amp;#xa;Airflow DAGs and SQL files" style="fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="310" width="250" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="Data Fusion&amp;#xa;Pipeline JSON" style="fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="410" width="250" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="Dataproc&amp;#xa;Spark source or OpenLineage" style="fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="510" width="250" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="Dataplex&amp;#xa;Data Lineage API" style="fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="860" y="620" width="250" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="15" value="Collibra&amp;#xa;Edge harvests files" style="fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=12;rounded=1;fontStyle=1;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="700" width="250" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="16" value="The SQL parser, adapters, and assembler are inside the gateway. They are not containers. parser-sql becomes its own container only when it moves to Python. See the component and deployment diagrams." style="fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#333333;fontSize=11;rounded=1;align=left;spacingLeft=8;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="230" y="760" width="500" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="17" value="Opens the workbench" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;whiteSpace=wrap;" edge="1" parent="1" source="3" target="5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="18" value="Calls /api and /mcp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;whiteSpace=wrap;" edge="1" parent="1" source="5" target="6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="19" value="Writes complete events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=0.3;exitY=1;entryX=0.5;entryY=0;html=1;whiteSpace=wrap;" edge="1" parent="1" source="6" target="7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="20" value="Nightly drop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;whiteSpace=wrap;" edge="1" parent="1" source="8" target="9">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="21" value="Reads manifests" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.25;entryX=0;entryY=0.5;html=1;whiteSpace=wrap;" edge="1" parent="1" source="6" target="9">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="22" value="Reads job text and routine bodies" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.4;entryX=0;entryY=0.5;html=1;whiteSpace=wrap;" edge="1" parent="1" source="6" target="10">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="23" value="Reads DAG tasks and SQL files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.55;entryX=0;entryY=0.5;html=1;whiteSpace=wrap;" edge="1" parent="1" source="6" target="11">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="24" value="Reads pipeline exports" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.7;entryX=0;entryY=0.5;html=1;whiteSpace=wrap;" edge="1" parent="1" source="6" target="12">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="25" value="Reads OpenLineage or static source" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=1;exitY=0.85;entryX=0;entryY=0.5;html=1;whiteSpace=wrap;" edge="1" parent="1" source="6" target="13">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="26" value="Imports links, then publishes gaps" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=0.15;exitY=1;entryX=0.5;entryY=0;html=1;whiteSpace=wrap;" edge="1" parent="1" source="6" target="14">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="27" value="Harvests OpenLineage files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#333333;exitX=0;exitY=0.5;entryX=1;entryY=0.5;html=1;whiteSpace=wrap;" edge="1" parent="1" source="15" target="7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

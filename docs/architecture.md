@@ -14,4 +14,4 @@ Native Dataplex lineage is adapter zero. This repository fills the gaps native l
 
 Agents use `POST /mcp`. They are clients. Wrapping an agent as a second MCP server is allowed only if that server forwards these tools and does not answer lineage from model weights.
 
-Requirements: [requirements.md](requirements.md). Decisions: [adr/README.md](adr/README.md).
+Requirements: [requirements.md](requirements.md). Decisions: [adr/README.md](adr/README.md). Diagrams: [architecture/README.md](architecture/README.md).
