@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YPCC/lineage-foundry/contracts/fragment.schema.json",
+  "title": "Fragment",
+  "description": "One extractor result. A fragment is not a lineage fact until the publish gate accepts it.",
+  "type": "object",
+  "required": ["jobId", "extractor", "inputs", "outputs", "columns", "confidence", "method", "reviewStatus", "evidenceNote"],
+  "properties": {
+    "jobId": { "type": "string" },
+    "extractor": { "type": "string" },
+    "inputs": { "type": "array", "items": { "type": "string" } },
+    "outputs": { "type": "array", "items": { "type": "string" } },
+    "columns": { "type": "array" },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "method": { "enum": ["deterministic", "inferred"] },
+    "reviewStatus": { "enum": ["not_required", "proposed", "approved"] },
+    "evidenceNote": { "type": "string" }
+  },
+  "additionalProperties": true
+}

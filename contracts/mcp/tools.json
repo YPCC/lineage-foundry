@@ -1,0 +1,5 @@
+{
+  "server": "lineage-foundry",
+  "rule": "Agents are clients. The model is the last tool, and only after a parser returns an exception id. publish_edge rejects inferred output and anything with no tool result id.",
+  "tools": ["parse_sql", "parse_spark", "parse_pipeline", "query_lineage", "propose_exception", "publish_edge"]
+}

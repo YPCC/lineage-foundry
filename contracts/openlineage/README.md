@@ -1,0 +1,1 @@
+OpenLineage 1.0 complete events are produced by the assembler. The gateway returns them on `GET /api/workbench` under `estate.events`. Dataplex `processOpenLineageRunEvent` and a Collibra Edge OpenLineage harvest are sinks for this payload. This directory does not vendor the spec.

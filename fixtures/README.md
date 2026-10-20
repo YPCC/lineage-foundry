@@ -1,0 +1,1 @@
+The synthetic Clarity night lives in `packages/engine/src/fixtures.ts` so the engine tests and the gateway serve the same estate. It uses invented column names and no patient rows. Do not replace it with a Clarity extract.

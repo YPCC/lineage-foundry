@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YPCC/lineage-foundry/contracts/fact.schema.json",
+  "title": "Lineage fact",
+  "description": "A fragment the publish gate accepted. method is deterministic and a tool result id is implied by the evidence.",
+  "allOf": [{ "$ref": "fragment.schema.json" }],
+  "properties": {
+    "method": { "const": "deterministic" },
+    "reviewStatus": { "enum": ["not_required", "approved"] }
+  }
+}

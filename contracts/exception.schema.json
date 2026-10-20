@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YPCC/lineage-foundry/contracts/exception.schema.json",
+  "title": "Exception",
+  "description": "A parser failure. Hints are not edges.",
+  "type": "object",
+  "required": ["id", "reason", "hints"],
+  "properties": {
+    "id": { "type": "string" },
+    "jobName": { "type": "string" },
+    "reason": { "type": "string" },
+    "hints": { "type": "array", "items": { "type": "string" } },
+    "recommended": { "type": "string" }
+  },
+  "additionalProperties": true
+}
