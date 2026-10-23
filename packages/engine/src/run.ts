@@ -6,6 +6,7 @@ import { bqUrn } from "./identity";
 import { proposeKeys } from "./keys";
 import { agentChecks } from "./agents";
 import { routeChange } from "./orchestrator";
+import { adaptStructureMap, SAMPLE_HL7_DEFINITION, SAMPLE_PATIENT_DEFINITION, SAMPLE_STRUCTURE_MAP } from "./fhir-map";
 import { parseBigQueryScript } from "./sql";
 import type { Check, EstateRun, GraphEdge } from "./types";
 
@@ -75,6 +76,11 @@ function evaluate(fragments: EstateRun["fragments"], quarantined: EstateRun["qua
   const ambiguous = parseBigQueryScript(AMBIGUOUS_STAR, CATALOG);
   const procedure = parseBigQueryScript(PROCEDURE_SQL, CATALOG);
   const encounter = parseBigQueryScript(ENCOUNTER_SQL, CATALOG);
+  const fhir = adaptStructureMap(SAMPLE_STRUCTURE_MAP, [SAMPLE_HL7_DEFINITION, SAMPLE_PATIENT_DEFINITION]);
+  const fhirBare = adaptStructureMap(SAMPLE_STRUCTURE_MAP, []);
+  const family = fhir.fragments[0]?.columns.find((c) => c.outputColumn === "name.family");
+  const given = fhir.fragments[0]?.columns.find((c) => c.outputColumn === "name.given");
+  const birth = fhir.fragments[0]?.columns.find((c) => c.outputColumn === "birthDate");
   const planted = detectCycles([
     { ...fragments[0], inputs: ["bigquery://a.b.c"], outputs: ["bigquery://a.b.d"] },
     { ...fragments[0], inputs: ["bigquery://a.b.d"], outputs: ["bigquery://a.b.c"] },
@@ -95,6 +101,11 @@ function evaluate(fragments: EstateRun["fragments"], quarantined: EstateRun["qua
     { name: "Cycle detector finds a planted cycle", pass: planted.length > 0, detail: planted.length ? planted[0].join(" → ") : "none" },
     { name: "Live estate has no cycle", pass: detectCycles(fragments).length === 0, detail: "table graph is acyclic" },
     { name: "Orchestrator never turns Gemini on", pass: CHANGES.map(routeChange).every((p) => p.gemini === false && p.adapters.length > 0), detail: "models are not the router" },
+    { name: "HL7 PID-5.1 copies to Patient.name.family", pass: family?.transformation === "identity" && family.inputs[0]?.column === "PID-5.1" && fhir.fragments[0]?.inputs[0] === "hl7://v2/ADT_A08" && fhir.fragments[0]?.outputs[0] === "fhir://r4/Patient", detail: family?.inputs.map((i) => i.column).join(", ") ?? "missing" },
+    { name: "Nested HL7 component resolves to PID-5.2", pass: given?.inputs[0]?.column === "PID-5.2" && given.outputColumn === "name.given", detail: given?.inputs[0]?.column ?? "missing" },
+    { name: "PID-7 truncate is an expression, not a copy", pass: birth?.transformation === "expression" && birth.expression === "truncate", detail: birth?.expression ?? "missing" },
+    { name: "evaluate and undeclared fields are not edges", pass: !fhir.fragments[0]?.columns.some((c) => c.outputColumn === "gender" || c.outputColumn === "meta.tag" || c.outputColumn === "name") && fhir.quarantined.length === 3, detail: fhir.quarantined.map((q) => q.reason).join(" | ") },
+    { name: "A StructureMap without definitions publishes nothing", pass: fhirBare.fragments.length === 0 && fhirBare.quarantined.length === 1, detail: fhirBare.quarantined[0]?.reason ?? "published" },
     ...agentChecks(fragments),
   ];
   return checks;

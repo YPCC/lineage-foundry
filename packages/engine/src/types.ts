@@ -81,7 +81,8 @@ export type ChangeSource =
   | "gcs.object.finalize"
   | "composer.dag.updated"
   | "datafusion.pipeline.updated"
-  | "dataproc.job.completed";
+  | "dataproc.job.completed"
+  | "fhir.structuremap.updated";
 
 export interface ChangeEvent {
   id: string;

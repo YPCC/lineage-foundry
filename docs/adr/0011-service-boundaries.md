@@ -16,7 +16,7 @@ The target picture is one service per parser and per adapter, plus a quality ser
 | `parser-sql` | SQLGlot replaces the TypeScript subset | `POST /api/parse` response |
 | ZetaSQL helper | A fixture returns Command from SQLGlot | The same response, only for that fallback |
 | `parser-spark` | The static scan should run in Python | Fragments or exceptions |
-| `adapter-gcs`, `adapter-bigquery`, `adapter-composer`, `adapter-datafusion`, `adapter-dataproc` | The reader needs its own service account | Fragments or exceptions |
+| `adapter-gcs`, `adapter-bigquery`, `adapter-composer`, `adapter-datafusion`, `adapter-dataproc`, `adapter-hl7-fhir` | The reader needs its own service account | Fragments or exceptions |
 | `quality` | A scan runs against a real table | Check records |
 | `orchestrator` | The queue is Pub/Sub | Change event in, adapter names out |
 | Dataplex import | We hold a real lineage-API client | Fragments, marked as imported |

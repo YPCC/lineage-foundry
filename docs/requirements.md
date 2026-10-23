@@ -31,7 +31,9 @@ A **fragment** is one extractor result. An **exception** is a parser failure. A 
 | FR-14 | The same evidence produces the same run id, so a retry does not create a second fact. |
 | FR-15 | A cycle in the table graph is detected and not published as a new fact. |
 | FR-16 | Primary and foreign keys are proposed from the dictionary, parsed joins, and profiles. Nothing is certified automatically. |
-| FR-17 | A change event (BigQuery job, GCS finalize, Composer DAG, Data Fusion pipeline, Dataproc job) selects adapters. It does not create an edge by itself. |
+| FR-17 | A change event (BigQuery job, GCS finalize, Composer DAG, Data Fusion pipeline, Dataproc job, FHIR StructureMap) selects adapters. It does not create an edge by itself. |
+| FR-23 | An HL7 to FHIR StructureMap is read with the StructureDefinitions it names. A literal source element and target element, both declared, is a field edge. `copy` is identity. A named non-copy transform is an expression. |
+| FR-24 | `evaluate`, FHIRPath, and an element missing from the StructureDefinition are exceptions. The mapping engine is not run. Chronicles to HL7, and ENF or INF to HL7, are not inferred from the map. |
 
 ### Expose
 

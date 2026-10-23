@@ -17,5 +17,6 @@ Decisions that are in force for this repository. The newest number wins if two r
 | [0011](0011-service-boundaries.md) | When a package becomes a service | Accepted |
 | [0012](0012-agents-are-clients.md) | Agents are clients of the tools | Accepted |
 | [0013](0013-no-patient-data.md) | No patient data, keys stay proposed | Accepted |
+| [0014](0014-hl7-fhir-structuremap.md) | HL7 to FHIR through StructureMap | Accepted |
 
 The requirements these decisions serve are in [../requirements.md](../requirements.md).

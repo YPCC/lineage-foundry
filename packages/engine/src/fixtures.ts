@@ -142,6 +142,7 @@ export const CHANGES: ChangeEvent[] = [
   { id: "chg-dag", source: "composer.dag.updated", project: "clinical-prod", resource: "dags/clarity_curate.py", detail: "DAG file changed on the Composer bucket." },
   { id: "chg-fusion", source: "datafusion.pipeline.updated", project: "clinical-prod", resource: "clarity_pat_enc_land", detail: "Pipeline JSON exported from Data Fusion." },
   { id: "chg-spark", source: "dataproc.job.completed", project: "rev-cycle", resource: "hsp_account_summary", detail: "PySpark batch completed. Source is in Git, not executed here." },
+  { id: "chg-fhir", source: "fhir.structuremap.updated", project: "clinical-prod", resource: "StructureMap/adt-a08-to-patient", detail: "HL7 to FHIR map or its StructureDefinitions changed." },
 ];
 
 export const COLUMNS: GraphColumn[] = [

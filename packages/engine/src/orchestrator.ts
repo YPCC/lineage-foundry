@@ -43,6 +43,14 @@ export function routeChange(event: ChangeEvent): OrchestratorPlan {
         gemini: false,
         note: "Prefer the Dataproc OpenLineage producer. Static source is the retrospective fallback. Never execute the submission.",
       };
+    case "fhir.structuremap.updated":
+      return {
+        eventId: event.id,
+        adapters: ["hl7-fhir"],
+        parsers: ["structuremap", "structuredefinition"],
+        gemini: false,
+        note: "Read the StructureMap against the StructureDefinitions it names. Do not execute the mapping engine. evaluate and undeclared elements are exceptions.",
+      };
     default:
       return { eventId: event.id, adapters: [], parsers: [], gemini: false, note: "No adapter." };
   }

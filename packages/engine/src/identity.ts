@@ -47,5 +47,9 @@ export function splitDatasetRef(urn: string): { namespace: string; name: string 
   if (urn.startsWith("bigquery://")) return { namespace: "bigquery", name: urn.slice("bigquery://".length) };
   if (urn.startsWith("gcs://")) return { namespace: "gcs", name: urn.slice("gcs://".length) };
   if (urn.startsWith("external://")) return { namespace: "external", name: urn.slice("external://".length) };
+  if (urn.startsWith("hl7://")) return { namespace: "hl7", name: urn.slice("hl7://".length) };
+  if (urn.startsWith("fhir://")) return { namespace: "fhir", name: urn.slice("fhir://".length) };
+  if (urn.startsWith("fhir-map://")) return { namespace: "fhir-map", name: urn.slice("fhir-map://".length) };
+  if (urn.startsWith("fhirstore://")) return { namespace: "fhirstore", name: urn.slice("fhirstore://".length) };
   return { namespace: "custom", name: urn };
 }
