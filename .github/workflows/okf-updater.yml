@@ -1,0 +1,30 @@
+name: OKF Updater on PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'packages/**'
+      - 'services/**'
+      - 'agents/**'
+      - 'apps/**'
+      - 'contracts/**'
+      - 'docs/adr/**'
+      - 'README.md'
+
+jobs:
+  update-okf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Note on OKF regeneration
+        run: |
+          echo "OKF knowledge bundle is in docs/okf/."
+          echo "For full regeneration, run the okf-repo-knowledge-generator skill or a future script."
+          echo "This workflow is a placeholder that can be extended to call an OKF generator on NAPR (new/updated PR)."
+          echo "Agents should load docs/okf/ for understanding without full source traversal."
+      # Future: add steps to regenerate OKF concepts from code and commit back if changed
