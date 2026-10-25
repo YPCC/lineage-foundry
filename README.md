@@ -6,6 +6,28 @@ A **lineage fact** is an edge a parser or adapter produced and the publish gate 
 
 Licensed under [Apache-2.0](LICENSE).
 
+## Problem Statement
+
+Establish **end-to-end, deterministic data lineage and enriched metadata** (including proposed primary/foreign keys) for a large clinical data estate of approximately 50 BigQuery datasets and 4,000+ tables. Data originates outside GCP in Epic Clarity, is staged into Cloud Storage, then transformed by heterogeneous pipelines (primarily Cloud Data Fusion, plus Cloud Composer/Airflow, Dataproc/Spark, Dataflow, BigQuery stored procedures and scripts, and custom Python). Parallel HL7 → FHIR (R4) paths exist, with selected resources landing in BigQuery (via Firestore or equivalent).
+
+The output is a governed, auditable lineage graph and catalog in Collibra, enabling **Level 0** (lineage + metadata established and reviewed) and **Level 1** (data quality rules and profiles active) certified data assets. Native Google tooling (Dataplex / Knowledge Catalog Data Lineage API, OpenLineage ingestion) is used wherever it already provides complete, column-level evidence. Custom adapters fill the remaining gaps. The system must be reproducible, evidence-backed, and form the foundation for a multi-agent orchestrator that reacts to change events without inventing lineage.
+
+Target delivery: foundational capability in ~4 weeks with a team of ~10 engineers, using AI assistants only for code generation and exception-path analysis (never for inventing edges).
+
+### Key Challenges
+
+- **External source boundary**: Epic Clarity itself is never parsed. Lineage begins at GCS landing manifests / drop artefacts. Cross-system identity (Clarity → GCS → BQ) must be canonicalised.
+- **ETL discovery & reverse engineering**: There is no central registry of which Composer DAGs, Data Fusion pipelines, Dataproc jobs, BigQuery routines, or scripts produce which tables. Discovery relies on JOBS_BY_PROJECT, audit logs, pipeline JSON exports, DAG ASTs, and job history — all with retention limits (~180 days for query text).
+- **Column-level lineage gaps in Dataplex**: Native column-level lineage exists for supported BigQuery SQL and certain Spark jobs, but is absent or incomplete for load jobs, routines, external tables, custom OpenLineage events (table-level only), jobs exceeding ~1,500 column links, nested STRUCT/JSON fields, and many Data Fusion custom plugins. Gaps must be detected and filled, not assumed empty.
+- **Dynamic and opaque code**: Stored procedures containing `EXECUTE IMMEDIATE`, runtime string construction, custom Data Fusion plugins/macros, and non-static Spark/Python must fail closed or be quarantined. AI (Vertex AI Gemini) is permitted only on an explicit exception path, with evidence, confidence scoring, and human stewardship before any edge is certified.
+- **Scale & multi-project complexity**: Cross-project references, alias resolution, cycle detection, URN normalisation (`bigquery://project.dataset.table`, `gcs://…`, `external://epic-clarity/…`), and historical backfill within log retention windows.
+- **Integration & certification**: Reliable, idempotent delivery of OpenLineage events into Collibra (via Edge / Lineage Harvester or approved API) and synchronisation of Dataplex data-quality / profiling results. No automatic certification of inferred keys or low-confidence edges.
+- **FHIR / HL7 paths**: StructureMap-based field lineage from HL7 to FHIR R4 resources, then into BigQuery, treated as additional adapters with the same fail-closed rules.
+- **Determinism & auditability**: Every published edge carries provenance (artefact URI, extractor/parser version, timestamp, confidence, review status). Retries must not create duplicates. Production pipelines are never modified.
+- **Operational constraints**: Least-privilege service accounts, secure gateway (Apigee X, mTLS/OAuth2), structured logging and OpenTelemetry, and quality gates before any event leaves the assembler.
+
+The architecture is **deterministic-first and adapter-based**. SQLGlot (BigQuery dialect), AST/DAG parsers, pipeline JSON parsers, and Dataplex import are the primary evidence sources. The sample estate and workbench in this repository demonstrate the contract, gates, and synthetic Clarity night.
+
 ## Quick start
 
 You need Node.js 22 or newer. No GCP project and no credentials.
