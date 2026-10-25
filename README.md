@@ -28,6 +28,27 @@ Target delivery: foundational capability in ~4 weeks with a team of ~10 engineer
 
 The architecture is **deterministic-first and adapter-based**. SQLGlot (BigQuery dialect), AST/DAG parsers, pipeline JSON parsers, and Dataplex import are the primary evidence sources. The sample estate and workbench in this repository demonstrate the contract, gates, and synthetic Clarity night.
 
+## Data Fusion pipeline parser
+
+Cloud Data Fusion is the primary path from Clarity landing objects (GCS) into BigQuery raw tables. Lineage is extracted from the **pipeline JSON export** (plugins, schemas, connections), not by executing the pipeline.
+
+**When Dataplex already has the link** (supported plugins that touch a BigQuery entity, pipeline has been executed, Data Lineage API enabled): import it (adapter zero). Do not re-parse. See [ADR-0004](docs/adr/0004-dataplex-adapter-zero.md) and [ADR-0007](docs/adr/0007-data-fusion.md).
+
+**When the parser is needed**:
+- Custom plugins, unresolved macros (`${…}`), or Cloud Storage Argument Setter (runtime parameters from a GCS JSON file).
+- Pipelines not executed recently, or last run older than Dataplex’s 30-day lineage retention.
+- Historical backfill beyond Dataplex retention (JOBS_BY_PROJECT query text is typically retained ~180 days and is only a fallback hint → exception).
+- Column mappings: the JSON schema gives deterministic identity mappings that Dataplex asset-level lineage does not provide.
+- Static definition lineage even if the pipeline has never been run.
+
+**Supported (deterministic fragment)**: explicit GCS (or equivalent) source + BigQuery sink with concrete path, dataset, table, and schema fields. Identity column mappings from the schema. High confidence (~0.95), extractor `datafusion`, operation `LOAD`.
+
+**Fail closed → exception**: unresolved macros, Argument Setter, custom/unknown plugins, missing sink, or non-concrete URNs. Logs are never primary evidence.
+
+The `parse_pipeline` MCP tool calls this parser. Agents are clients; `publish_edge` rejects anything without a tool result id.
+
+See `packages/engine/src/datafusion.ts` (skeleton) and the tests for the exact contract against the existing `Fragment` shape.
+
 ## Quick start
 
 You need Node.js 22 or newer. No GCP project and no credentials.
@@ -121,9 +142,11 @@ See also [AGENTS.md](AGENTS.md) for the hard rules.
 
 **Change the SQL rules.** Edit `packages/engine/src/sql.ts`, keep `npm test` green, and remember the production parser will be SQLGlot behind the same response. The subset is a stand-in. [ADR-0003](docs/adr/0003-parser-choice.md).
 
+**Add or extend the Data Fusion parser.** Edit `packages/engine/src/datafusion.ts` (or the adapter that calls it). Supported GCS → BigQuery with explicit schema produces a fragment; macros, Argument Setter, and custom plugins produce exceptions. Keep tests green. See [ADR-0007](docs/adr/0007-data-fusion.md).
+
 **Add a source system.** Add an adapter that returns fragments or exceptions. Do not write the graph yourself. The gateway runs the gate. Register the choice in `docs/adr/` if it is a new system, not a bugfix.
 
-**Ask a lineage question from an agent.** Call `POST /mcp`. Use `parse_sql` or `query_lineage`. `publish_edge` rejects a claim that has no tool result.
+**Ask a lineage question from an agent.** Call `POST /mcp`. Use `parse_sql`, `parse_pipeline`, or `query_lineage`. `publish_edge` rejects a claim that has no tool result.
 
 ## What is deliberately not here
 
