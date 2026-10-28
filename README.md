@@ -28,6 +28,19 @@ Target delivery: foundational capability in ~4 weeks with a team of ~10 engineer
 
 The architecture is **deterministic-first and adapter-based**. SQLGlot (BigQuery dialect), AST/DAG parsers, pipeline JSON parsers, and Dataplex import are the primary evidence sources. The sample estate and workbench in this repository demonstrate the contract, gates, and synthetic Clarity night.
 
+## Python SQLGlot dynamic lineage parser
+
+A practical Python implementation for multi-statement scripts, stored procedures, temporary tables, GCS parameters, and multi-hop column lineage lives in [`services/parser-sqlglot/`](services/parser-sqlglot/).
+
+It supports:
+- CREATE TEMP table tracking with multi-hop resolution
+- Parameter substitution from GCS JSON
+- Live schema inference from BigQuery metadata (`roles/bigquery.metadataViewer`)
+- Runtime capture of EXECUTE IMMEDIATE via INFORMATION_SCHEMA child jobs
+- Prerequisite checks for required APIs and IAM roles
+
+See the directory README and `check_bq_lineage_prereqs.py` for roles and verification steps. This is the production-oriented SQLGlot path referenced in the architecture; the TypeScript engine remains the contract and synthetic-estate stand-in.
+
 ## Data Fusion pipeline parser
 
 Cloud Data Fusion is the primary path from Clarity landing objects (GCS) into BigQuery raw tables. Lineage is extracted from the **pipeline JSON export** (plugins, schemas, connections), not by executing the pipeline.
@@ -113,6 +126,7 @@ See also [AGENTS.md](AGENTS.md) for the hard rules.
 | [docs/briefing/README.md](docs/briefing/README.md) | Two leadership films: the problem, then the solution, with the scripts |
 | [docs/observability.md](docs/observability.md) | Signals reserved for a later dashboard. No screens yet |
 | [AGENTS.md](AGENTS.md) | Rules for people and agents changing this repo |
+| [services/parser-sqlglot/](services/parser-sqlglot/) | Python SQLGlot parser for dynamic SQL, temps, GCS params, and schema inference |
 
 ## Repository map
 
@@ -123,6 +137,7 @@ See also [AGENTS.md](AGENTS.md) for the hard rules.
 | `agents/mcp-server` | `tools/list` and `tools/call`. |
 | `apps/workbench` | The interface. It must not import the engine. |
 | `contracts/` | JSON schemas and the OpenAPI file. |
+| `services/parser-sqlglot` | Python SQLGlot dynamic / multi-statement lineage parser with schema inference. |
 | `services/parser-sql` and the other `services/*` directories | Named boundaries. Most are not processes yet. The README in each says why. |
 | `apps/observability` | Reserved for the dashboard. |
 | `fixtures/` | Points at the synthetic estate. Do not commit a Clarity extract. |
@@ -150,4 +165,4 @@ See also [AGENTS.md](AGENTS.md) for the hard rules.
 
 ## What is deliberately not here
 
-A live Dataplex client, the Python SQLGlot service, Collibra writes, a model call, certified keys, and the observability dashboard. Those are specified. They are not implemented.
+A live Dataplex client, Collibra writes, a model call, certified keys, and the observability dashboard. Those are specified. They are not implemented. The Python SQLGlot service is now present under `services/parser-sqlglot/`.
