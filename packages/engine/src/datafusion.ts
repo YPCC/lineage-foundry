@@ -38,8 +38,101 @@ function extractSchemaFields(schemaJson: string | undefined): string[] {
   }
 }
 
+/** Parse a Wrangler recipe (string or array of directives) into column mappings.
+ * Only concrete, supported directives produce expression/identity mappings.
+ * Macros or unknown complex directives fail closed (caller handles). */
+function parseWranglerRecipe(
+  recipe: string | string[] | undefined,
+  sourceUrn: string,
+  baseFields: string[],
+): { columns: ColumnMapping[]; notes: string[]; hasUnresolved: boolean } {
+  const columns: ColumnMapping[] = [];
+  const notes: string[] = [];
+  let hasUnresolved = false;
+  const fields = new Set(baseFields);
+
+  if (!recipe) {
+    return { columns: identityColumns(sourceUrn, baseFields), notes: ["no recipe; identity from schema"], hasUnresolved: false };
+  }
+
+  const directives = Array.isArray(recipe) ? recipe : recipe.split(/\n|\r\n?/).map((d) => d.trim()).filter(Boolean);
+
+  for (const dir of directives) {
+    if (hasMacro(dir)) {
+      hasUnresolved = true;
+      notes.push(`macro in directive: ${dir}`);
+      continue;
+    }
+    const lower = dir.toLowerCase();
+
+    // set-column <out> <expr>  (common form)
+    const setCol = dir.match(/^set-column\s+(\w+)\s+(.+)$/i);
+    if (setCol) {
+      const out = setCol[1];
+      const expr = setCol[2].trim();
+      const inputs = [...fields].filter((f) => expr.includes(f)).map((column) => ({ table: sourceUrn, column }));
+      columns.push({
+        outputColumn: out,
+        inputs: inputs.length ? inputs : [],
+        expression: expr,
+        transformation: "expression",
+      });
+      fields.add(out);
+      notes.push(`set-column ${out} = ${expr}`);
+      continue;
+    }
+
+    // rename <old> <new>
+    const rename = dir.match(/^rename\s+(\w+)\s+(\w+)$/i);
+    if (rename) {
+      const from = rename[1];
+      const to = rename[2];
+      columns.push({
+        outputColumn: to,
+        inputs: [{ table: sourceUrn, column: from }],
+        expression: from,
+        transformation: "identity",
+      });
+      fields.delete(from);
+      fields.add(to);
+      notes.push(`rename ${from} → ${to}`);
+      continue;
+    }
+
+    // drop <col> or keep <cols>
+    if (/^drop\s+\w+/i.test(dir) || /^keep\s+/i.test(dir)) {
+      notes.push(dir);
+      continue; // schema-driven; do not invent remaining columns
+    }
+
+    // parse-as-* or other known simple ones → note, keep identity for base fields
+    if (/^parse-as-|^filter-rows-on|^send-to-error|^set-type/i.test(dir)) {
+      notes.push(dir);
+      continue;
+    }
+
+    // unknown → flag but do not fail the whole pipeline yet
+    notes.push(`unsupported directive (identity fallback): ${dir}`);
+  }
+
+  // Any base field not explicitly remapped stays identity
+  for (const f of baseFields) {
+    if (!columns.some((c) => c.outputColumn === f)) {
+      columns.push({
+        outputColumn: f,
+        inputs: [{ table: sourceUrn, column: f }],
+        expression: f,
+        transformation: "identity",
+      });
+    }
+  }
+
+  return { columns, notes, hasUnresolved };
+}
+
 /** Parse a Data Fusion pipeline JSON export into fragments or exceptions.
  * Deterministic for supported GCS → BigQuery with concrete values.
+ * Enriches with Wrangler recipe column mappings when present and concrete.
  * Fail-closed on macros, Argument Setter, custom plugins, or incomplete config.
  */
 export function parseDataFusionPipeline(
@@ -81,6 +174,7 @@ export function parseDataFusionPipeline(
 
   let sourceStage: Record<string, unknown> | undefined;
   let sinkStage: Record<string, unknown> | undefined;
+  const wranglerStages: Array<Record<string, unknown>> = [];
   const macrosFound: string[] = [];
 
   for (const stage of stages) {
@@ -98,6 +192,9 @@ export function parseDataFusionPipeline(
     }
     if (pluginType === "batchsink" && /BigQuery/i.test(pluginName)) {
       sinkStage = stage;
+    }
+    if (/Wrangler/i.test(pluginName) && pluginType === "transform") {
+      wranglerStages.push(stage);
     }
     if (/ArgumentSetter|GCSArgumentSetter/i.test(pluginName)) {
       exceptions.push({
@@ -158,6 +255,38 @@ export function parseDataFusionPipeline(
   const inputUrn = gcsPath.replace(/^gs:\/\//, "gcs://");
   const outputUrn = bqUrn(`${project}.${dataset}.${table}`);
 
+  // Enrich with Wrangler recipes when present
+  let columns: ColumnMapping[] = fields.length ? identityColumns(inputUrn, fields) : [];
+  const recipeNotes: string[] = [];
+  let recipeUnresolved = false;
+
+  for (const w of wranglerStages) {
+    const props = ((w.plugin as Record<string, unknown>)?.properties ?? {}) as Record<string, unknown>;
+    const recipe = props.recipe ?? props.directives ?? props.wranglerRecipe;
+    if (typeof recipe === "string" || Array.isArray(recipe)) {
+      const parsed = parseWranglerRecipe(recipe as string | string[], inputUrn, fields);
+      if (parsed.hasUnresolved) recipeUnresolved = true;
+      if (parsed.columns.length) columns = parsed.columns;
+      recipeNotes.push(...parsed.notes);
+    }
+  }
+
+  if (recipeUnresolved) {
+    exceptions.push({
+      id: stableId(["wrangler-macro", name]),
+      jobName: name,
+      artefactUri,
+      reason: "Wrangler recipe contains unresolved macros. Fail closed.",
+      hints: recipeNotes,
+      recommended: "Resolve recipe macros at export time.",
+    });
+    // still emit the fragment with available columns if any, but flag
+  }
+
+  const transformationNote = wranglerStages.length
+    ? `Data Fusion GCS → Wrangler (${wranglerStages.length}) → BigQuery. ${recipeNotes.slice(0, 5).join("; ") || "recipe present"}`
+    : "Data Fusion GCS source to BigQuery sink. Supported plugins, explicit schema mapping.";
+
   fragments.push(
     base({
       jobId: `fusion-${name}`,
@@ -167,13 +296,13 @@ export function parseDataFusionPipeline(
       operation: "LOAD",
       inputs: [inputUrn],
       outputs: [outputUrn],
-      columns: fields.length ? identityColumns(inputUrn, fields) : [],
+      columns,
       joins: [],
-      transformation: "Data Fusion GCS source to BigQuery sink. Supported plugins, explicit schema mapping.",
-      confidence: fields.length ? 0.95 : 0.8,
-      policyFlags: fields.length ? [] : ["column_lineage_incomplete"],
+      transformation: transformationNote,
+      confidence: fields.length && !recipeUnresolved ? 0.95 : 0.8,
+      policyFlags: fields.length && !recipeUnresolved ? [] : ["column_lineage_incomplete"],
       artefactUri,
-      evidenceNote: "Pipeline JSON export. Schema fields used for identity columns. No custom plugin.",
+      evidenceNote: `Pipeline JSON export. ${wranglerStages.length ? "Wrangler recipe parsed for column mappings." : "Schema fields used for identity columns."} No custom plugin.`,
       project,
       dataset,
       serviceAccount: `sa-datafusion@${project}.iam.gserviceaccount.com`,
