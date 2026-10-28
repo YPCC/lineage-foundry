@@ -1,5 +1,6 @@
 export { runEstate, failedChecks } from "./run";
 export { parseBigQueryScript } from "./sql";
+export { parseDataFusionPipeline } from "./datafusion";
 export { adaptStructureMap } from "./fhir-map";
 export { toIntermediate } from "./assembler";
 export { agentScenarios, MCP_TOOLS, publishEdge } from "./agents";
