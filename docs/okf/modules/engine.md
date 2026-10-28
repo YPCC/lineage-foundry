@@ -4,7 +4,7 @@ title: "Engine (packages/engine)"
 description: "Deterministic core: SQL parser, Data Fusion pipeline parser, adapters, assembler, fixtures, publish gate, and self-checks."
 resource: "https://github.com/YPCC/lineage-foundry/tree/main/packages/engine"
 tags: [engine, parser, sql, datafusion, adapters, fixtures, gate]
-timestamp: "2026-10-25T20:00:00Z"
+timestamp: "2026-10-28T04:40:00Z"
 okf_version: "0.1"
 ---
 
@@ -15,7 +15,7 @@ The deterministic heart of Lineage Foundry. All published facts originate here o
 ## Responsibility
 
 - Parse BigQuery SQL (subset today).
-- Parse Data Fusion pipeline JSON exports into fragments or exceptions (supported GCS → BigQuery with explicit schema; macros and custom plugins fail closed).
+- Parse Data Fusion pipeline JSON exports into fragments or exceptions (supported GCS → BigQuery with explicit schema; Wrangler recipes yield column mappings; macros and custom plugins fail closed).
 - Run adapters for various sources (GCS, Data Fusion, Composer, Dataproc, HL7-FHIR, etc.).
 - Assemble fragments, apply publish gate (confidence, evidence, cycles, status).
 - Provide synthetic estate fixtures for demos and tests.
@@ -25,7 +25,7 @@ The deterministic heart of Lineage Foundry. All published facts originate here o
 
 - `runEstate`, `failedChecks`
 - `parseBigQueryScript`
-- `parseDataFusionPipeline` (Data Fusion JSON → fragments/exceptions)
+- `parseDataFusionPipeline` (Data Fusion JSON → fragments/exceptions, including Wrangler column lineage)
 - `adaptStructureMap`
 - `toIntermediate`
 - `agentScenarios`, `MCP_TOOLS`, `publishEdge`
@@ -34,7 +34,7 @@ The deterministic heart of Lineage Foundry. All published facts originate here o
 ## Key Files
 
 - `sql.ts` — SQL parser rules (fail closed on dynamic/ambiguous).
-- `datafusion.ts` — Data Fusion pipeline JSON parser (supported plugins with concrete schema → fragment; macros, Argument Setter, custom plugins → exception).
+- `datafusion.ts` — Data Fusion pipeline JSON parser (supported plugins + Wrangler recipes with concrete directives → fragment with identity/expression columns; macros, Argument Setter, custom plugins → exception).
 - `adapters.ts` — Source adapters (estate extraction currently uses fixtures; will call the Data Fusion parser).
 - `assembler.ts` — Fragment → intermediate → gate.
 - `fixtures.ts` — Synthetic Clarity night estate.
@@ -47,7 +47,8 @@ The deterministic heart of Lineage Foundry. All published facts originate here o
 Input: pipeline JSON export + artefact URI.
 
 - Supported: GCS (or equivalent) batchsource + BigQuery batchsink with concrete `path`, `dataset`, `table`, and schema fields → deterministic `Fragment` (extractor `datafusion`, operation `LOAD`, identity columns from schema, confidence ≥ 0.95).
-- Fail closed: unresolved macros (`${…}`), Cloud Storage Argument Setter (runtime params from GCS JSON), custom/unknown plugins, missing sink, or non-concrete URNs → `ExceptionItem`.
+- Wrangler enrichments: concrete recipes (`set-column`, `rename`, known parse/filter directives) produce additional `ColumnMapping` entries with `transformation: "expression"` or identity renames. Recipe notes appear in the fragment `transformation` and `evidenceNote`.
+- Fail closed: unresolved macros (`${…}`) in properties or recipes, Cloud Storage Argument Setter (runtime params from GCS JSON), custom/unknown plugins, missing sink, or non-concrete URNs → `ExceptionItem`.
 - Prefer Dataplex import (adapter zero) when the link already exists. See ADR-0004 and ADR-0007.
 
 Agents call the `parse_pipeline` MCP tool; they do not invent edges.
