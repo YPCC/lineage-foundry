@@ -127,6 +127,50 @@ function evaluate(fragments: EstateRun["fragments"], quarantined: EstateRun["qua
     "datafusion://clinical-prod/pipelines/clarity_pat_enc_land.json",
   );
 
+  const wranglerFusion = parseDataFusionPipeline(
+    {
+      name: "clarity_with_wrangler",
+      config: {
+        stages: [
+          {
+            name: "GCS",
+            plugin: {
+              name: "GCS",
+              type: "batchsource",
+              properties: {
+                path: "gs://clarity-staging/clarity/pat_enc/",
+                schema: JSON.stringify({ fields: [{ name: "pat_id" }, { name: "enc_type_c" }] }),
+              },
+            },
+          },
+          {
+            name: "Wrangler",
+            plugin: {
+              name: "Wrangler",
+              type: "transform",
+              properties: {
+                recipe: "set-column encounter_class CASE WHEN enc_type_c = '1' THEN 'inpatient' ELSE 'outpatient' END\nrename pat_id patient_id",
+              },
+            },
+          },
+          {
+            name: "BigQuery",
+            plugin: {
+              name: "BigQuery",
+              type: "batchsink",
+              properties: {
+                dataset: "clarity_raw",
+                table: "pat_enc",
+                schema: JSON.stringify({ fields: [{ name: "pat_id" }, { name: "enc_type_c" }, { name: "encounter_class" }, { name: "patient_id" }] }),
+              },
+            },
+          },
+        ],
+      },
+    },
+    "datafusion://clinical-prod/pipelines/wrangler.json",
+  );
+
   const macroFusion = parseDataFusionPipeline(
     {
       name: "dynamic_gcs_bq",
@@ -189,6 +233,9 @@ function evaluate(fragments: EstateRun["fragments"], quarantined: EstateRun["qua
     "datafusion://clinical-prod/pipelines/reusable.json",
   );
 
+  const wranglerExpr = wranglerFusion.fragments[0]?.columns.find((c) => c.outputColumn === "encounter_class");
+  const wranglerRename = wranglerFusion.fragments[0]?.columns.find((c) => c.outputColumn === "patient_id");
+
   const checks: Check[] = [
     { name: "Encounter SQL parses", pass: encounter.statements.length === 1 && encounter.exceptions.length === 0, detail: encounter.exceptions[0]?.reason ?? "CTAS accepted" },
     { name: "pat_id comes from pat_enc", pass: !!pat?.inputs.some((i) => i.table.endsWith("pat_enc") && i.column === "pat_id"), detail: pat ? pat.inputs.map((i) => `${i.table}.${i.column}`).join(", ") : "missing" },
@@ -210,6 +257,7 @@ function evaluate(fragments: EstateRun["fragments"], quarantined: EstateRun["qua
     { name: "evaluate and undeclared fields are not edges", pass: !fhir.fragments[0]?.columns.some((c) => c.outputColumn === "gender" || c.outputColumn === "meta.tag" || c.outputColumn === "name") && fhir.quarantined.length === 3, detail: fhir.quarantined.map((q) => q.reason).join(" | ") },
     { name: "A StructureMap without definitions publishes nothing", pass: fhirBare.fragments.length === 0 && fhirBare.quarantined.length === 1, detail: fhirBare.quarantined[0]?.reason ?? "published" },
     { name: "Data Fusion simple GCS to BQ produces fragment", pass: simpleFusion.fragments.length === 1 && simpleFusion.exceptions.length === 0 && simpleFusion.fragments[0].outputs[0].includes("pat_enc") && simpleFusion.fragments[0].columns.length === 3, detail: simpleFusion.fragments[0]?.jobName ?? "missing" },
+    { name: "Data Fusion Wrangler captures expression and rename", pass: !!wranglerExpr && wranglerExpr.transformation === "expression" && wranglerExpr.expression.includes("enc_type_c") && !!wranglerRename && wranglerRename.transformation === "identity" && wranglerRename.inputs[0]?.column === "pat_id", detail: wranglerExpr?.expression ?? "missing" },
     { name: "Data Fusion macros fail closed", pass: macroFusion.fragments.length === 0 && macroFusion.exceptions.some((e) => e.reason.includes("macros")), detail: macroFusion.exceptions[0]?.reason ?? "no exception" },
     { name: "Data Fusion Argument Setter fails closed", pass: argSetterFusion.fragments.length === 0 && argSetterFusion.exceptions.some((e) => e.reason.includes("Argument Setter")), detail: argSetterFusion.exceptions[0]?.reason ?? "no exception" },
     ...agentChecks(fragments),
