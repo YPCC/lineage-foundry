@@ -8,6 +8,7 @@ import { agentChecks } from "./agents";
 import { routeChange } from "./orchestrator";
 import { adaptStructureMap, SAMPLE_HL7_DEFINITION, SAMPLE_PATIENT_DEFINITION, SAMPLE_STRUCTURE_MAP } from "./fhir-map";
 import { parseBigQueryScript } from "./sql";
+import { parseDataFusionPipeline } from "./datafusion";
 import type { Check, EstateRun, GraphEdge } from "./types";
 
 export function runEstate(): EstateRun {
@@ -86,6 +87,108 @@ function evaluate(fragments: EstateRun["fragments"], quarantined: EstateRun["qua
     { ...fragments[0], inputs: ["bigquery://a.b.d"], outputs: ["bigquery://a.b.c"] },
   ]);
   const composerEvent = events.find((e) => e.job.name.includes("build_encounter_mart"));
+
+  const simpleFusion = parseDataFusionPipeline(
+    {
+      name: "clarity_pat_enc_land",
+      config: {
+        stages: [
+          {
+            name: "GCS",
+            plugin: {
+              name: "GCS",
+              type: "batchsource",
+              properties: {
+                path: "gs://clarity-staging/clarity/pat_enc/",
+                format: "avro",
+                schema: JSON.stringify({
+                  fields: [{ name: "pat_enc_csn_id" }, { name: "pat_id" }, { name: "department_id" }],
+                }),
+              },
+            },
+          },
+          {
+            name: "BigQuery",
+            plugin: {
+              name: "BigQuery",
+              type: "batchsink",
+              properties: {
+                dataset: "clarity_raw",
+                table: "pat_enc",
+                schema: JSON.stringify({
+                  fields: [{ name: "pat_enc_csn_id" }, { name: "pat_id" }, { name: "department_id" }],
+                }),
+              },
+            },
+          },
+        ],
+      },
+    },
+    "datafusion://clinical-prod/pipelines/clarity_pat_enc_land.json",
+  );
+
+  const macroFusion = parseDataFusionPipeline(
+    {
+      name: "dynamic_gcs_bq",
+      config: {
+        stages: [
+          {
+            name: "GCS",
+            plugin: {
+              name: "GCS",
+              type: "batchsource",
+              properties: { path: "gs://bucket/incremental/${file.name}" },
+            },
+          },
+          {
+            name: "BigQuery",
+            plugin: {
+              name: "BigQuery",
+              type: "batchsink",
+              properties: { dataset: "${bq.dataset}", table: "${table.name}" },
+            },
+          },
+        ],
+      },
+    },
+    "datafusion://clinical-prod/pipelines/dynamic.json",
+  );
+
+  const argSetterFusion = parseDataFusionPipeline(
+    {
+      name: "reusable_from_gcs_json",
+      config: {
+        stages: [
+          {
+            name: "ArgSetter",
+            plugin: {
+              name: "GCSArgumentSetter",
+              type: "action",
+              properties: { url: "gs://reusable-pipeline-tutorial/args.json" },
+            },
+          },
+          {
+            name: "GCS",
+            plugin: {
+              name: "GCS",
+              type: "batchsource",
+              properties: { path: "${input.path}" },
+            },
+          },
+          {
+            name: "BigQuery",
+            plugin: {
+              name: "BigQuery",
+              type: "batchsink",
+              properties: { dataset: "raw", table: "emails" },
+            },
+          },
+        ],
+      },
+    },
+    "datafusion://clinical-prod/pipelines/reusable.json",
+  );
+
   const checks: Check[] = [
     { name: "Encounter SQL parses", pass: encounter.statements.length === 1 && encounter.exceptions.length === 0, detail: encounter.exceptions[0]?.reason ?? "CTAS accepted" },
     { name: "pat_id comes from pat_enc", pass: !!pat?.inputs.some((i) => i.table.endsWith("pat_enc") && i.column === "pat_id"), detail: pat ? pat.inputs.map((i) => `${i.table}.${i.column}`).join(", ") : "missing" },
@@ -106,6 +209,9 @@ function evaluate(fragments: EstateRun["fragments"], quarantined: EstateRun["qua
     { name: "PID-7 truncate is an expression, not a copy", pass: birth?.transformation === "expression" && birth.expression === "truncate", detail: birth?.expression ?? "missing" },
     { name: "evaluate and undeclared fields are not edges", pass: !fhir.fragments[0]?.columns.some((c) => c.outputColumn === "gender" || c.outputColumn === "meta.tag" || c.outputColumn === "name") && fhir.quarantined.length === 3, detail: fhir.quarantined.map((q) => q.reason).join(" | ") },
     { name: "A StructureMap without definitions publishes nothing", pass: fhirBare.fragments.length === 0 && fhirBare.quarantined.length === 1, detail: fhirBare.quarantined[0]?.reason ?? "published" },
+    { name: "Data Fusion simple GCS to BQ produces fragment", pass: simpleFusion.fragments.length === 1 && simpleFusion.exceptions.length === 0 && simpleFusion.fragments[0].outputs[0].includes("pat_enc") && simpleFusion.fragments[0].columns.length === 3, detail: simpleFusion.fragments[0]?.jobName ?? "missing" },
+    { name: "Data Fusion macros fail closed", pass: macroFusion.fragments.length === 0 && macroFusion.exceptions.some((e) => e.reason.includes("macros")), detail: macroFusion.exceptions[0]?.reason ?? "no exception" },
+    { name: "Data Fusion Argument Setter fails closed", pass: argSetterFusion.fragments.length === 0 && argSetterFusion.exceptions.some((e) => e.reason.includes("Argument Setter")), detail: argSetterFusion.exceptions[0]?.reason ?? "no exception" },
     ...agentChecks(fragments),
   ];
   return checks;
