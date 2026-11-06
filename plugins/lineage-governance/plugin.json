@@ -1,0 +1,18 @@
+{
+  "name": "lineage-governance",
+  "version": "0.1.0",
+  "description": "Skills and MCP configuration for deterministic BigQuery lineage and certification.",
+  "skills": [
+    "bigquery-dataset-certification"
+  ],
+  "mcp": {
+    "endpoint": "http://127.0.0.1:8787/mcp",
+    "tools": [
+      "parse_sql",
+      "parse_pipeline",
+      "query_lineage",
+      "propose_exception",
+      "publish_edge"
+    ]
+  }
+}
