@@ -1,25 +1,31 @@
-/**
- * Harness skeleton.
- * Execution loop (LangGraph or equivalent) and full tool wiring come next.
- * This file establishes the control-plane boundary.
- */
-
 import type { Harness, RunState, SkillLoader, ToolDispatch, PolicyEngine } from "./types";
-import { contextCompiler } from "../../context-compiler/src";
+import { contextCompiler } from "../../context-compiler/src/index.ts";
+import { CertificationGraph, certificationNodes } from "./graph.ts";
+import { FileSkillLoader } from "./skill-loader.ts";
+import { EngineToolDispatch } from "./tool-dispatch.ts";
+
+export class AllowAllPolicy implements PolicyEngine {
+  async check() {
+    return { allowed: true, requiresApproval: false };
+  }
+}
 
 export class LineageHarness implements Harness {
+  private graph = new CertificationGraph(certificationNodes);
+  private runs = new Map<string, RunState>();
+
   constructor(
-    private skillLoader: SkillLoader,
-    private toolDispatch: ToolDispatch,
-    private policy: PolicyEngine
+    private skillLoader: SkillLoader = new FileSkillLoader(),
+    private toolDispatch: ToolDispatch = new EngineToolDispatch(),
+    private policy: PolicyEngine = new AllowAllPolicy()
   ) {}
 
   async start(goal: string, skillName = "bigquery-dataset-certification"): Promise<RunState> {
     const skill = await this.skillLoader.load(skillName);
-    const compiled = await contextCompiler.compile({
+    await contextCompiler.compile({
       skillName,
       goal,
-      availableSources: [], // populated by harness from OKF + prior results
+      availableSources: [{ id: "skill", kind: "skill", content: skill.instructions, provenance: {}, eligibility: { policyAllowed: true, temporallyValid: true, tokenEstimate: 500 } }],
       tokenBudget: 8000,
     });
 
@@ -34,16 +40,24 @@ export class LineageHarness implements Harness {
       updatedAt: new Date().toISOString(),
     };
 
-    // TODO: drive LangGraph (or equivalent) nodes that follow skill.instructions
-    // and call this.toolDispatch for MCP tools. Policy checks before publish.
-    return run;
+    const finished = await this.graph.execute(run, this.toolDispatch, this.policy);
+    this.runs.set(finished.runId, finished);
+    return finished;
   }
 
   async continue(runId: string): Promise<RunState> {
-    throw new Error("Not implemented — skeleton");
+    const run = this.runs.get(runId);
+    if (!run) throw new Error(`unknown run ${runId}`);
+    return run;
   }
 
   async getReport(runId: string): Promise<unknown> {
-    throw new Error("Not implemented — skeleton");
+    const run = this.runs.get(runId);
+    if (!run) throw new Error(`unknown run ${runId}`);
+    return run.report ?? null;
   }
 }
+
+export { FileSkillLoader } from "./skill-loader.ts";
+export { EngineToolDispatch } from "./tool-dispatch.ts";
+export { CertificationGraph, certificationNodes } from "./graph.ts";

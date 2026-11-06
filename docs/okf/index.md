@@ -6,5 +6,6 @@
 - [modules/mcp-server](modules/mcp-server.md) — MCP tools that agents must call; publish_edge rejects invented edges.
 - [modules/workbench](modules/workbench.md) — UI that proxies to gateway; must never import the engine.
 - [concepts/agent-workflow](concepts/agent-workflow.md) — How agents interact with the system and with this OKF knowledge.
+- [concepts/harness](concepts/harness.md) — Agent harness that orchestrates skills and MCP tools without inventing edges.
 - [concepts/contracts](concepts/contracts.md) — Schemas, OpenAPI, MCP tool list, OpenLineage.
 - [docs/adrs-summary](docs/adrs-summary.md) — Key Architecture Decision Records that constrain all changes.

@@ -1,0 +1,20 @@
+{
+  "name": "@lineage-foundry/harness",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "tsx src/selfcheck.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lineage-foundry/engine": "*"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.5",
+    "typescript": "~5.8.3"
+  }
+}
