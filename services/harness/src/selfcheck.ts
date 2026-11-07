@@ -2,6 +2,9 @@ import { LineageHarness, EngineToolDispatch } from "./index.ts";
 import { publishEdge } from "@lineage-foundry/engine";
 
 async function main() {
+  // Force engine dispatch so the self-check does not require a running gateway
+  process.env.LINEAGE_USE_ENGINE_DISPATCH = "1";
+
   // Test 1: invented edge is rejected by publish_edge
   const rejected = publishEdge({ method: "inferred", reviewStatus: "proposed" });
   if (!("error" in rejected) && !(rejected as any).rejected) {
@@ -11,7 +14,7 @@ async function main() {
   console.log("PASS: invented edge rejected by publish gate");
 
   // Test 2: harness runs certification graph and records tool results
-  const harness = new LineageHarness();
+  const harness = new LineageHarness(undefined, new EngineToolDispatch());
   const run = await harness.start("Analyze clinical-prod.clarity_raw for L1 certification");
   if (run.status !== "completed") {
     console.error("FAIL: harness did not complete", run);
@@ -34,6 +37,7 @@ async function main() {
   console.log("PASS: publish_edge without toolResultId rejected");
 
   console.log("All harness self-checks passed");
+  console.log("Live gateway MCP: set LINEAGE_MCP_URL or start gateway on :8787 and omit LINEAGE_USE_ENGINE_DISPATCH");
 }
 
 main().catch((err) => {

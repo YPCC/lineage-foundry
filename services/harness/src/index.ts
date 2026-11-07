@@ -2,7 +2,7 @@ import type { Harness, RunState, SkillLoader, ToolDispatch, PolicyEngine } from 
 import { contextCompiler } from "../../context-compiler/src/index.ts";
 import { CertificationGraph, certificationNodes } from "./graph.ts";
 import { FileSkillLoader } from "./skill-loader.ts";
-import { EngineToolDispatch } from "./tool-dispatch.ts";
+import { createToolDispatch, EngineToolDispatch, GatewayMcpToolDispatch } from "./tool-dispatch.ts";
 
 export class AllowAllPolicy implements PolicyEngine {
   async check() {
@@ -16,7 +16,7 @@ export class LineageHarness implements Harness {
 
   constructor(
     private skillLoader: SkillLoader = new FileSkillLoader(),
-    private toolDispatch: ToolDispatch = new EngineToolDispatch(),
+    private toolDispatch: ToolDispatch = createToolDispatch(),
     private policy: PolicyEngine = new AllowAllPolicy()
   ) {}
 
@@ -59,5 +59,5 @@ export class LineageHarness implements Harness {
 }
 
 export { FileSkillLoader } from "./skill-loader.ts";
-export { EngineToolDispatch } from "./tool-dispatch.ts";
+export { EngineToolDispatch, GatewayMcpToolDispatch, createToolDispatch } from "./tool-dispatch.ts";
 export { CertificationGraph, certificationNodes } from "./graph.ts";
