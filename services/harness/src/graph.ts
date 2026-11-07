@@ -1,5 +1,6 @@
 import type { RunState, ToolDispatch, PolicyEngine } from "./types";
 import { importDataplex } from "./dataplex.ts";
+import { gcpAuthGuardNode } from "./gcp-auth-guard.ts";
 
 export interface GraphNode {
   name: string;
@@ -26,6 +27,12 @@ function pushStep(state: RunState, name: string, status: "success" | "failed" | 
 }
 
 export const certificationNodes: GraphNode[] = [
+  {
+    name: "gcp_auth_guard",
+    async run(state) {
+      return gcpAuthGuardNode(state);
+    },
+  },
   {
     name: "identify_target",
     async run(state) {
@@ -124,8 +131,9 @@ export const certificationNodes: GraphNode[] = [
         pipelines: (state as any).pipelines,
         gaps: (state as any).gaps ?? [],
         dataplex: (state as any).dataplex,
+        gcpAuth: (state as any).gcpAuth,
         toolResultIds: Object.keys(state.toolResults),
-        note: "All claimed edges reference a toolResultId. No invented lineage. Dataplex used as adapter zero.",
+        note: "All claimed edges reference a toolResultId. No invented lineage. Dataplex used as adapter zero. GCP auth checked by GcpAuthGuard.",
         generatedAt: new Date().toISOString(),
       };
       pushStep(state, "produce_report", "success", { evidence: "rich certification report emitted (see contracts/harness/certification-report.schema.json)" });

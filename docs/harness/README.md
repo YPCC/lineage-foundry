@@ -8,14 +8,42 @@ This directory documents the harness that orchestrates deterministic lineage ext
 - The harness is a client of the existing gateway/MCP surface.
 - Skills, plugins, harness, and Semantic Context Compiler are independently versioned.
 - Dataplex is adapter zero — import what it already has; fill only the gaps.
+- Least-privilege GCP credentials only. The harness never loads or stores service-account keys.
 
 ## Layout
 - `skills/bigquery-dataset-certification/SKILL.md` — procedural knowledge
 - `skills/bigquery-dataset-certification/templates/report.md` — rich report template
 - `contracts/harness/certification-report.schema.json` — report contract
 - `services/context-compiler/` — model-independent context assembly
-- `services/harness/` — runtime control plane + Dataplex import + live MCP client
+- `services/harness/` — runtime control plane + Dataplex import + live MCP client + GcpAuthGuard
 - `plugins/lineage-governance/` — packaging
+
+## GCP ADC & service account setup
+
+The harness does **not** manage keys. The gateway / parser processes use Application Default Credentials.
+
+### Required environment (gateway process)
+- `GOOGLE_CLOUD_PROJECT` or `GCLOUD_PROJECT`
+- One of:
+  - `GOOGLE_APPLICATION_CREDENTIALS` pointing at a least-privilege service-account JSON key, or
+  - Workload Identity / metadata server (GCE, Cloud Run, GKE), or
+  - User ADC from `gcloud auth application-default login` (dev only)
+
+### Least-privilege roles
+Grant only:
+- `roles/bigquery.metadataViewer` (schema)
+- `roles/bigquery.jobUser` (job history)
+- `roles/storage.objectViewer` (GCS params / manifests, if used)
+- Dataplex lineage reader (adapter zero)
+
+Never grant `roles/bigquery.dataViewer` or broader roles unless explicitly required.
+
+### GcpAuthGuard
+The first node in the certification graph (`gcp_auth_guard`) runs `checkGcpAuth()`:
+- Verifies project and ADC presence
+- Optionally shells out to `services/parser-sqlglot/check_bq_lineage_prereqs.py`
+- Records the principal in the run state and report
+- Fails the run immediately if checks fail (no GCP tool calls are made)
 
 ## Live gateway MCP
 The harness uses `GatewayMcpToolDispatch` by default. It sends JSON-RPC `tools/call` to:
@@ -33,6 +61,7 @@ Override with `LINEAGE_MCP_URL`. For unit tests that must not require a running 
 4. Policy engine can require explicit approval before any Collibra publish.
 5. Exceptions are quarantined; only gate-accepted fragments become OpenLineage events.
 6. Dataplex import is preferred (adapter zero); gaps are listed, not filled by invention.
+7. GcpAuthGuard runs first and fails closed on missing credentials or roles.
 
 ## Adding a new skill
 1. Create `skills/<name>/SKILL.md` with frontmatter and a clear procedure.
