@@ -10,12 +10,47 @@ This directory documents the harness that orchestrates deterministic lineage ext
 - Dataplex is adapter zero — import what it already has; fill only the gaps.
 - Least-privilege GCP credentials only. The harness never loads or stores service-account keys.
 
+## How to use the harness (example with a specific table)
+
+### 1. Offline / quick check (no gateway, no GCP)
+```bash
+LINEAGE_USE_ENGINE_DISPATCH=1 npx tsx services/harness/examples/certify-table.ts clinical-prod.clarity_raw.pat_enc
+```
+
+### 2. Live run (gateway + GCP ADC)
+```bash
+# Terminal 1 — start the gateway
+npm run dev
+
+# Terminal 2 — certify a table (ADC must be configured)
+npx tsx services/harness/examples/certify-table.ts clinical-prod.clarity_raw.pat_enc
+```
+
+The example script:
+- Takes the table name as the first argument
+- Builds the goal: “Analyze <table> for L1 certification, discover upstream/downstream lineage, identify metadata gaps”
+- Runs the full graph (GcpAuthGuard → identify target → schema → lineage → pipelines → Dataplex → readiness → report → gated publish)
+- Prints the step log and the structured certification report
+
+You can also call it programmatically:
+
+```ts
+import { LineageHarness } from "@lineage-foundry/harness";
+
+const harness = new LineageHarness();
+const run = await harness.start(
+  "Analyze clinical-prod.clarity_raw.pat_enc for L1 certification"
+);
+const report = await harness.getReport(run.runId);
+```
+
 ## Layout
 - `skills/bigquery-dataset-certification/SKILL.md` — procedural knowledge
 - `skills/bigquery-dataset-certification/templates/report.md` — rich report template
 - `contracts/harness/certification-report.schema.json` — report contract
 - `services/context-compiler/` — model-independent context assembly
 - `services/harness/` — runtime control plane + Dataplex import + live MCP client + GcpAuthGuard
+- `services/harness/examples/certify-table.ts` — runnable example
 - `plugins/lineage-governance/` — packaging
 
 ## GCP ADC & service account setup
