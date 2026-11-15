@@ -62,6 +62,12 @@ The `parse_pipeline` MCP tool calls this parser. Agents are clients; `publish_ed
 
 See `packages/engine/src/datafusion.ts` (skeleton) and the tests for the exact contract against the existing `Fragment` shape.
 
+## Agent harness
+
+An agent harness that orchestrates dataset certification lives under [`services/harness/`](services/harness/). It loads the `bigquery-dataset-certification` skill, runs a graph of nodes (including a GcpAuthGuard and Dataplex adapter-zero import), calls the existing MCP tools, and emits a structured certification report. Agents remain clients; the publish gate is never bypassed.
+
+See `docs/harness/README.md` and the runnable example `services/harness/examples/certify-table.ts`.
+
 ## Quick start
 
 You need Node.js 22 or newer. No GCP project and no credentials.
@@ -125,8 +131,10 @@ See also [AGENTS.md](AGENTS.md) for the hard rules.
 | [docs/architecture/README.md](docs/architecture/README.md) | C4 diagrams in Draw.io: context, containers, gateway components, GCP deployment |
 | [docs/briefing/README.md](docs/briefing/README.md) | Two leadership films: the problem, then the solution, with the scripts |
 | [docs/observability.md](docs/observability.md) | Signals reserved for a later dashboard. No screens yet |
+| [docs/harness/README.md](docs/harness/README.md) | Agent harness for certification |
 | [AGENTS.md](AGENTS.md) | Rules for people and agents changing this repo |
 | [services/parser-sqlglot/](services/parser-sqlglot/) | Python SQLGlot parser for dynamic SQL, temps, GCS params, and schema inference |
+| [services/harness/](services/harness/) | Certification harness |
 
 ## Repository map
 
@@ -138,6 +146,7 @@ See also [AGENTS.md](AGENTS.md) for the hard rules.
 | `apps/workbench` | The interface. It must not import the engine. |
 | `contracts/` | JSON schemas and the OpenAPI file. |
 | `services/parser-sqlglot` | Python SQLGlot dynamic / multi-statement lineage parser with schema inference. |
+| `services/harness` | Agent harness for dataset certification. |
 | `services/parser-sql` and the other `services/*` directories | Named boundaries. Most are not processes yet. The README in each says why. |
 | `apps/observability` | Reserved for the dashboard. |
 | `fixtures/` | Points at the synthetic estate. Do not commit a Clarity extract. |
@@ -163,6 +172,8 @@ See also [AGENTS.md](AGENTS.md) for the hard rules.
 
 **Ask a lineage question from an agent.** Call `POST /mcp`. Use `parse_sql`, `parse_pipeline`, or `query_lineage`. `publish_edge` rejects a claim that has no tool result.
 
+**Certify a table with the harness.** See `services/harness/examples/certify-table.ts` and `docs/harness/README.md`.
+
 ## What is deliberately not here
 
-A live Dataplex client, Collibra writes, a model call, certified keys, and the observability dashboard. Those are specified. They are not implemented. The Python SQLGlot service is now present under `services/parser-sqlglot/`.
+A fully live Dataplex Data Lineage API client (the harness has the adapter-zero interface), Collibra writes, a model call, certified keys, and the observability dashboard. Those are specified. They are not fully implemented. The Python SQLGlot service is present under `services/parser-sqlglot/`. The agent harness is present under `services/harness/`.

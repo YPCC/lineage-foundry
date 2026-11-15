@@ -1,6 +1,6 @@
 # Requirements
 
-These are the requirements for Lineage Foundry as it stands on 2026-10-19. The decisions that satisfy them are registered in [docs/adr](adr/README.md). The sample estate is synthetic and is not a production Clarity extract.
+These are the requirements for Lineage Foundry as it stands on 2026-11-15. The decisions that satisfy them are registered in [docs/adr](adr/README.md). The sample estate is synthetic and is not a production Clarity extract.
 
 A **fragment** is one extractor result. An **exception** is a parser failure. A **lineage fact** is a fragment the publish gate accepted. Facts leave the system as OpenLineage 1.0 events.
 
@@ -65,10 +65,16 @@ A **fragment** is one extractor result. An **exception** is a parser failure. A 
 | NFR-12 | Observability signals are specified in [observability.md](observability.md). No dashboard is built until its design is supplied. The signals must be computable from facts, exceptions, and gate decisions already stored. |
 | NFR-13 | License is Apache-2.0. |
 
-## Out of scope for this release
+## In scope / delivered for this release
 
-- A live Dataplex import client.
-- The Python SQLGlot service and the Java ZetaSQL fallback.
+- **Dataplex adapter-zero path**: `services/harness/src/dataplex.ts` provides an import function that prefers existing Dataplex links and returns structured gaps. A live Data Lineage API client can replace the stub body. The certification graph calls it.
+- **Python SQLGlot service**: present under `services/parser-sqlglot/` (dynamic SQL, temp tables, GCS parameters, schema inference, prerequisite checks). The TypeScript engine remains the contract and synthetic-estate stand-in.
+- **Agent harness**: `services/harness/` orchestrates the `bigquery-dataset-certification` skill. It is a client of the MCP tools, enforces the publish gate, includes a `GcpAuthGuard`, and emits a structured certification report. See `docs/harness/README.md` and `services/harness/examples/certify-table.ts`.
+
+## Still out of scope for this release
+
+- A fully live Dataplex Data Lineage API client (the harness has the adapter-zero interface and stub; the real client is a drop-in replacement).
+- The Java ZetaSQL fallback.
 - Executing Composer, Data Fusion, or Dataproc jobs.
 - Writing facts into Collibra or calling a Gemini model.
 - Certifying primary or foreign keys.
@@ -77,4 +83,4 @@ A **fragment** is one extractor result. An **exception** is a parser failure. A 
 
 ## Acceptance of the sample
 
-`npm test` runs the engine checks and the MCP checks. The engine checks cover column resolution for the encounter mart, quarantine of the dynamic procedure, rejection of an ambiguous star, catalog expansion of `SELECT *`, no inferred fact in the published set, an OpenLineage column facet, cycle detection, and the rule that the change router never enables a model.
+`npm test` runs the engine checks and the MCP checks. The engine checks cover column resolution for the encounter mart, quarantine of the dynamic procedure, rejection of an ambiguous star, catalog expansion of `SELECT *`, no inferred fact in the published set, an OpenLineage column facet, cycle detection, and the rule that the change router never enables a model. The harness self-check (`npm test -w @lineage-foundry/harness`) proves invented edges are rejected and the certification graph completes.
