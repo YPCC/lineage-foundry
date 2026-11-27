@@ -4,10 +4,11 @@ import { publishEdge } from "@lineage-foundry/engine";
 async function main() {
   // Force engine dispatch so the self-check does not require a running gateway
   process.env.LINEAGE_USE_ENGINE_DISPATCH = "1";
+  process.env.LINEAGE_GCP_AUTH = "skip";
 
   // Test 1: invented edge is rejected by publish_edge
   const rejected = publishEdge({ method: "inferred", reviewStatus: "proposed" });
-  if (!("error" in rejected) && !(rejected as any).rejected) {
+  if (rejected.accepted !== false) {
     console.error("FAIL: invented edge was not rejected", rejected);
     process.exit(1);
   }
@@ -29,8 +30,8 @@ async function main() {
   // Test 3: tool dispatch rejects publish without toolResultId
   const dispatch = new EngineToolDispatch();
   const bad = await dispatch.call("publish_edge", { method: "deterministic", reviewStatus: "reviewed" });
-  const badResult = bad.result as any;
-  if (!badResult.error && !badResult.rejected) {
+  const badResult = bad.result as { accepted?: boolean; error?: string; rejected?: boolean };
+  if (badResult.accepted !== false && !badResult.error && !badResult.rejected) {
     console.error("FAIL: publish without toolResultId was accepted", badResult);
     process.exit(1);
   }

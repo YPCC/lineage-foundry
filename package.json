@@ -14,9 +14,9 @@
   ],
   "scripts": {
     "dev": "npm run dev -w @lineage-foundry/gateway & npm run dev -w @lineage-foundry/workbench",
-    "test": "npm test -w @lineage-foundry/engine && npm test -w @lineage-foundry/mcp-server && npm run test:boundary",
+    "test": "npm test -w @lineage-foundry/engine && npm test -w @lineage-foundry/mcp-server && npm test -w @lineage-foundry/harness && npm run test:boundary",
     "test:boundary": "node scripts/boundary.mjs",
-    "typecheck": "npm run typecheck -w @lineage-foundry/engine && npm run typecheck -w @lineage-foundry/gateway && npm run typecheck -w @lineage-foundry/mcp-server && npm run typecheck -w @lineage-foundry/workbench",
+    "typecheck": "npm run typecheck -w @lineage-foundry/engine && npm run typecheck -w @lineage-foundry/gateway && npm run typecheck -w @lineage-foundry/mcp-server && npm run typecheck -w @lineage-foundry/workbench && npm run typecheck -w @lineage-foundry/harness",
     "build": "npm run build -w @lineage-foundry/workbench",
     "start": "npm run start -w @lineage-foundry/gateway"
   },

@@ -29,6 +29,16 @@ export interface GcpAuthResult {
 }
 
 export async function checkGcpAuth(): Promise<GcpAuthResult> {
+  if (process.env.LINEAGE_GCP_AUTH === "skip") {
+    return {
+      ok: true,
+      project: process.env.GOOGLE_CLOUD_PROJECT,
+      adcSource: "unknown",
+      missing: [],
+      message: "GCP auth skipped by LINEAGE_GCP_AUTH=skip. This is not a credential check.",
+    };
+  }
+
   const project = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT;
   const keyFile = process.env.GOOGLE_APPLICATION_CREDENTIALS;
   const missing: string[] = [];

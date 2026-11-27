@@ -98,7 +98,9 @@ export const certificationNodes: GraphNode[] = [
       const target = (state as any).target as string;
       const dataplex = await importDataplex(target);
       const result = await tools.call("query_lineage", { column: "dataplex_import", dataplex });
-      state.toolResults[result.toolResultId] = { ...result.result, dataplex };
+      const prior = result.result;
+      const base = prior !== null && typeof prior === "object" ? prior : {};
+      state.toolResults[result.toolResultId] = { ...base, dataplex };
       (state as any).dataplex = { imported: dataplex.imported, linksFound: dataplex.linksFound, toolResultId: result.toolResultId };
       (state as any).gaps = dataplex.gaps;
       pushStep(state, "import_dataplex_and_identify_gaps", "success", {

@@ -1,13 +1,19 @@
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { SkillLoader } from "./types";
+
+/** Repo `skills/`, resolved from this file so `npm test -w` does not depend on the shell cwd. */
+function repoSkillsDir(): string {
+  return join(dirname(fileURLToPath(import.meta.url)), "../../../skills");
+}
 
 /**
  * Loads SKILL.md files from the skills/ directory.
  * Parses simple YAML frontmatter and returns the instruction body.
  */
 export class FileSkillLoader implements SkillLoader {
-  constructor(private skillsRoot = join(process.cwd(), "skills")) {}
+  constructor(private skillsRoot = repoSkillsDir()) {}
 
   async load(name: string): Promise<{ instructions: string; metadata: Record<string, unknown> }> {
     const path = join(this.skillsRoot, name, "SKILL.md");
